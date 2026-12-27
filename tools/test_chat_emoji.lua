@@ -226,7 +226,7 @@ emoji.plugin = nil
 local ffi = require 'ffi'
 
 -- версия
-check(emoji.atLeast('3.3') and emoji.atLeast('3') and emoji.atLeast('2.9.9'),
+check(emoji.atLeast('3.3.1') and emoji.atLeast('3') and emoji.atLeast('2.9.9'),
       'atLeast отказал на подходящей версии')
 check(not emoji.atLeast('3.4') and not emoji.atLeast('4.0'),
       'atLeast согласился на версию новее')
@@ -383,6 +383,13 @@ local function fakeAsi(path, size, stamp)
     f:write(data, string.rep('\0', size - #data))
     f:close()
 end
+check(atlas.source.file == '_chat.asi', 'неверное имя плагина в атласе')
+local savedName = atlas.source.file
+atlas.source.file = 'new_chat.asi'
+local missing, reason = emoji.checkSource()
+check(missing == nil and reason == 'not found: moonloader\\..\\_chat.asi',
+      'checkSource() должен искать _chat.asi даже со старым атласом')
+atlas.source.file = savedName
 local tmp = os.tmpname()
 if tmp:sub(1, 1) == '\\' then tmp = (os.getenv('TEMP') or '.') .. tmp end
 fakeAsi(tmp, atlas.source.size, atlas.source.stamp)

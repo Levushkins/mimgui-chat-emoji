@@ -1,4 +1,4 @@
--- chat_emoji.lua v3.2 - смайлы из _chat.asi (Arizona Games) для mimgui.
+-- chat_emoji.lua v3.3.1 - смайлы из _chat.asi (Arizona Games) для mimgui.
 --
 -- Почему через текстуру, а не через шрифт:
 --   mimgui собран со stb_truetype и 16-битным ImWchar. stb_truetype не умеет
@@ -140,7 +140,7 @@ end
 
 local emoji = {}
 
-emoji.VERSION = '3.3'
+emoji.VERSION = '3.3.1'
 
 emoji.ready = false      -- таблицы построены (хватает для чата и диалогов)
 emoji.loaded = false     -- то же плюс текстура: можно рисовать в mimgui
@@ -392,9 +392,10 @@ local function slotWrite(slot, value)
     if k then pcall(k.SetEnvironmentVariableA, slot, value) end
 end
 
+-- В Windows tonumber(hex, 16) ограничен 32 битами. Для указателей читаем 0x...
 local function addressOf(tex)
     local ok, addr = pcall(function()
-        return tonumber(ffi.cast('uint32_t', ffi.cast('uintptr_t', tex)))
+        return tonumber(ffi.cast('uintptr_t', tex))
     end)
     return ok and addr or nil
 end
@@ -405,7 +406,7 @@ local function takeShared(slot, key)
     if not raw then return nil end
     local addr, storedKey = raw:match('^(%x+)|(.*)$')
     if not addr or storedKey ~= key then return nil end
-    local ok, tex = pcall(ffi.cast, 'void*', tonumber(addr, 16))
+    local ok, tex = pcall(ffi.cast, 'void*', tonumber('0x' .. addr))
     if not ok or tex == nil then return nil end
     if not pcall(comCall, tex, 1) then return nil end     -- AddRef
     return tex
@@ -423,7 +424,7 @@ local function releaseTexture(slot, tex)
     local ok, refs = pcall(comCall, tex, 2)              -- Release
     if ok and refs == 0 and addr then
         local stored = (slotRead(slot) or ''):match('^(%x+)|')
-        if stored and tonumber(stored, 16) == addr then slotWrite(slot, '') end
+        if stored and tonumber('0x' .. stored) == addr then slotWrite(slot, '') end
     end
 end
 
@@ -580,7 +581,7 @@ function emoji.checkSource(path)
     if type(src) ~= 'table' or not src.size then
         return nil, 'atlas has no source info (built before 3.2)'
     end
-    path = path or (gameDir() .. '\\' .. tostring(src.file or '_chat.asi'))
+    path = path or (gameDir() .. '\\_chat.asi')
     local f = io.open(path, 'rb')
     if not f then return nil, 'not found: ' .. path end
     local head = f:read(4096) or ''
@@ -2381,7 +2382,7 @@ end
 --     того, как mimgui создаст из него текстуру;
 --   * смайл окрашивается цветом текста: при белом тексте цвета родные,
 --     в TextDisabled он тусклый. Так устроен рендер шрифтов ImGui 1.74;
---   * атлас шрифта у каждого скрипта свой, все 1598 смайлов при 14 px
+--   * атлас шрифта у каждого скрипта свой, все 1606 смайлов при 14 px
 --     добавляют к нему около 2 МБ. opts.filter позволяет взять только
 --     нужные.
 

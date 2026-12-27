@@ -302,7 +302,7 @@ imgui.OnFrame(function() return win[0] end, function()
     local cond = tour.on and imgui.Cond.Always or imgui.Cond.FirstUseEver
     imgui.SetNextWindowPos(imgui.ImVec2(40, 120), cond)
     imgui.SetNextWindowSize(imgui.ImVec2(600, 470), cond)
-    imgui.Begin(G(':u1f3a8: chat_emoji 3.2') .. '##showcase', win)
+    imgui.Begin(G(':u1f3a8: chat_emoji ' .. emoji.VERSION) .. '##showcase', win)
 
     if not ready then
         imgui.TextDisabled('load: ' .. tostring(loadError))

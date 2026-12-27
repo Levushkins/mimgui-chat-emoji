@@ -761,7 +761,7 @@ def main():
     # переносит его в описание атласа, а библиотека сверяет с _chat.asi
     # в игре и предупреждает, когда Arizona обновила плагин.
     source = {
-        "file": os.path.basename(args.asi),
+        "file": "_chat.asi",
         "size": len(data),
         "stamp": pe.timestamp,
         "sha1": hashlib.sha1(data).hexdigest(),

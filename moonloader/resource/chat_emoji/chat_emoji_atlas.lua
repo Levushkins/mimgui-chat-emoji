@@ -30,7 +30,7 @@ return {
   count  = 1606,
   hash   = '9447816b',
   small  = { file = 'chat_emoji_small.png', width = 1024, height = 680, cell = 20, hash = '5834c358' },
-  source = { file = 'new_chat.asi', size = 1319128, stamp = 0x6AE678FC },
+  source = { file = '_chat.asi', size = 1319128, stamp = 0x6AE678FC },
   categories = {
     { id = 'smileys', name = '\208\161\208\188\208\176\208\185\208\187\209\139 \208\184 \208\182\208\184\208\178\208\190\209\130\208\189\209\139\208\181' },
     { id = 'people', name = '\208\155\209\142\208\180\208\184 \208\184 \208\182\208\181\209\129\209\130\209\139' },
